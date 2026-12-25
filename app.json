@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "التاجر الذكي | Smart Merchant",
+    "slug": "smart-merchant",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F766E"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.smartmerchant.ledger",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Used to scan supplier receipts and invoices with AI.",
+        "NSPhotoLibraryUsageDescription": "Used to select invoice images for AI scanning."
+      }
+    },
+    "android": {
+      "package": "com.smartmerchant.ledger",
+      "versionCode": 1,
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#0F766E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Smart Merchant to access photos to scan receipts.",
+          "cameraPermission": "Allow Smart Merchant to use the camera to scan receipts."
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0F766E"
+        }
+      ]
+    ],
+    "experiments": {
+      "baseUrl": "/smart-merchant"
+    }
+  }
+}

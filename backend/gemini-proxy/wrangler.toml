@@ -1,0 +1,11 @@
+name = "smart-merchant-gemini-proxy"
+main = "src/worker.mjs"
+compatibility_date = "2025-12-01"
+
+[vars]
+# Fast, low-cost Gemini Flash model (override via secret/var if needed)
+GEMINI_MODEL = "gemini-2.5-flash"
+ALLOWED_ORIGIN = "*"
+# Secrets (never commit real values here! Set via `wrangler secret put ...`):
+# - GEMINI_API_KEY
+# - APP_CLIENT_TOKEN (optional shared secret sent as X-App-Secret header)

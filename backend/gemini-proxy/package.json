@@ -1,0 +1,13 @@
+{
+  "name": "smart-merchant-gemini-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-cost secure Backend Proxy for Gemini Flash AI (parse_transaction, scan_receipt, marketing_copy)",
+  "scripts": {
+    "dev": "node src/server.mjs",
+    "deploy": "npx wrangler deploy",
+    "secret:gemini": "npx wrangler secret put GEMINI_API_KEY",
+    "secret:token": "npx wrangler secret put APP_CLIENT_TOKEN"
+  }
+}
