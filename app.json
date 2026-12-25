@@ -59,6 +59,11 @@
     ],
     "experiments": {
       "baseUrl": "/smart-merchant"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1c824269-c1c3-4f85-8a9d-c5f30bb797bc"
+      }
     }
   }
 }
