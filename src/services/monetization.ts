@@ -12,6 +12,8 @@ import { Platform } from 'react-native';
 export const MONETIZATION_CONFIG = {
   freeDailyAiLimit: 5,
   rewardedAdAiBonus: 3,
+  // Set to true only after real Google AdMob RewardedAd SDK is integrated
+  rewardedAdsEnabled: false,
 
   // Official Google AdMob TEST unit IDs (safe during dev — replace before publishing!)
   adMob: {
@@ -50,6 +52,7 @@ export const MONETIZATION_CONFIG = {
 
 export function getRemainingAiQuota(dailyUsed: number, dailyBonus: number, isPro: boolean): number {
   if (isPro) return 9999;
-  const totalAllowed = MONETIZATION_CONFIG.freeDailyAiLimit + dailyBonus;
+  const effectiveBonus = MONETIZATION_CONFIG.rewardedAdsEnabled ? dailyBonus : 0;
+  const totalAllowed = MONETIZATION_CONFIG.freeDailyAiLimit + effectiveBonus;
   return Math.max(0, totalAllowed - dailyUsed);
 }

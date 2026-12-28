@@ -51,11 +51,15 @@ export const AiAssistantScreen: React.FC = () => {
 
   const rowDir = isRtl ? 'row-reverse' : 'row';
   const alignText = isRtl ? 'right' : 'left';
-  const maxFree = MONETIZATION_CONFIG.freeDailyAiLimit + settings.dailyAiBonus;
+  const rewardedEnabled = MONETIZATION_CONFIG.rewardedAdsEnabled;
+  const maxFree = MONETIZATION_CONFIG.freeDailyAiLimit + (rewardedEnabled ? settings.dailyAiBonus : 0);
   const cloudEnabled = isCloudAiConfigured();
 
   const handleWatchRewardedAd = async () => {
-    // In EAS native build, trigger Google AdMob RewardedAd here and grant inside onEarnedReward.
+    if (!rewardedEnabled) {
+      openPaywall();
+      return;
+    }
     await grantRewardedAdBonus();
     Alert.alert(t.ai.adRewardTitle, t.ai.adRewardMsg);
   };
@@ -63,11 +67,20 @@ export const AiAssistantScreen: React.FC = () => {
   const ensureQuota = async (): Promise<boolean> => {
     const allowed = await consumeAiUse();
     if (!allowed) {
-      Alert.alert(t.ai.limitTitle, t.ai.limitMsg, [
-        { text: t.ai.watchAdBtn, onPress: () => void handleWatchRewardedAd() },
-        { text: t.dashboard.upgradeBtn, onPress: openPaywall },
-        { text: t.common.cancel, style: 'cancel' },
-      ]);
+      Alert.alert(
+        t.ai.limitTitle,
+        t.ai.limitMsg,
+        rewardedEnabled
+          ? [
+              { text: t.ai.watchAdBtn, onPress: () => void handleWatchRewardedAd() },
+              { text: t.dashboard.upgradeBtn, onPress: openPaywall },
+              { text: t.common.cancel, style: 'cancel' },
+            ]
+          : [
+              { text: t.dashboard.upgradeBtn, onPress: openPaywall },
+              { text: t.common.cancel, style: 'cancel' },
+            ]
+      );
       return false;
     }
     return true;
@@ -227,19 +240,32 @@ export const AiAssistantScreen: React.FC = () => {
         </Text>
       </View>
 
-      {/* Quota + Rewarded Ad Card */}
+      {/* Quota Card */}
       <View style={styles.quotaCard}>
         <View style={[styles.quotaTop, { flexDirection: rowDir }]}>
           <Text style={styles.quotaLabel}>
             {t.ai.quotaLabel}{' '}
             <Text style={styles.quotaCount}>
-              {settings.isPro ? t.ai.unlimited : `${remainingAiQuota} / ${maxFree}`}
+              {settings.isPro
+                ? t.ai.unlimited
+                : lang === 'ar'
+                  ? `متبقي ${remainingAiQuota} من ${maxFree}`
+                  : `${remainingAiQuota} of ${maxFree} left`}
             </Text>
           </Text>
           {!settings.isPro && (
-            <TouchableOpacity style={styles.adBtn} onPress={() => void handleWatchRewardedAd()}>
-              <Ionicons name="play-circle" size={15} color="#92400E" />
-              <Text style={styles.adBtnText}>{t.ai.watchAdBtn}</Text>
+            <TouchableOpacity
+              style={styles.adBtn}
+              onPress={() => (rewardedEnabled ? void handleWatchRewardedAd() : openPaywall())}
+            >
+              <Ionicons
+                name={rewardedEnabled ? 'play-circle' : 'diamond'}
+                size={14}
+                color="#92400E"
+              />
+              <Text style={styles.adBtnText}>
+                {rewardedEnabled ? t.ai.watchAdBtn : t.dashboard.upgradeBtn}
+              </Text>
             </TouchableOpacity>
           )}
         </View>

@@ -198,14 +198,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (settings.isPro) return true;
     const today = todayDateKey();
     const used = settings.lastAiResetDate === today ? settings.dailyAiUsed : 0;
-    const bonus = settings.lastAiResetDate === today ? settings.dailyAiBonus : 0;
-    if (used >= MONETIZATION_CONFIG.freeDailyAiLimit + bonus) {
+    const rawBonus = settings.lastAiResetDate === today ? settings.dailyAiBonus : 0;
+    const effectiveBonus = MONETIZATION_CONFIG.rewardedAdsEnabled ? rawBonus : 0;
+    if (used >= MONETIZATION_CONFIG.freeDailyAiLimit + effectiveBonus) {
       return false;
     }
     const next: MerchantSettings = {
       ...settings,
       dailyAiUsed: used + 1,
-      dailyAiBonus: bonus,
+      dailyAiBonus: effectiveBonus,
       lastAiResetDate: today,
     };
     await persistSettings(next);
@@ -213,6 +214,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [settings, persistSettings]);
 
   const grantRewardedAdBonus = useCallback(async () => {
+    if (!MONETIZATION_CONFIG.rewardedAdsEnabled) return;
     const today = todayDateKey();
     const bonus = settings.lastAiResetDate === today ? settings.dailyAiBonus : 0;
     const used = settings.lastAiResetDate === today ? settings.dailyAiUsed : 0;
