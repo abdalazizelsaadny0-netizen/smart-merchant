@@ -249,9 +249,11 @@ export function parseMerchantTextLocal(raw: string, lang: Language): ParsedAIEnt
   };
 }
 
+const DEFAULT_AI_PROXY_URL = 'https://smart-merchant-ai.abdalazizelsaadny0.workers.dev';
+
 function getProxyConfig(): { url: string; token: string } {
   return {
-    url: (process.env.EXPO_PUBLIC_AI_PROXY_URL || '').trim(),
+    url: (process.env.EXPO_PUBLIC_AI_PROXY_URL || DEFAULT_AI_PROXY_URL).trim(),
     token: (process.env.EXPO_PUBLIC_AI_PROXY_TOKEN || '').trim(),
   };
 }
