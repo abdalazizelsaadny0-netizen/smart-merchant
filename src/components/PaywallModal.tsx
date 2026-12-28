@@ -1,25 +1,53 @@
 import React, { useState } from 'react';
-import { Alert, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
 import { Colors, Radii } from '../theme';
+
+const SUPPORT_EMAIL = 'abdalazizelsaadny0@gmail.com';
 
 export const PaywallModal: React.FC = () => {
   const {
     paywallVisible,
     closePaywall,
     settings,
+    lang,
     isRtl,
     t,
-    activateProDemo,
     deactivateProDemo,
   } = useApp();
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual'>('annual');
 
   const handleSubscribe = async () => {
-    await activateProDemo(selectedPlan);
-    closePaywall();
+    const planLabel = selectedPlan === 'annual' ? t.paywall.annual : t.paywall.monthly;
+    const shopLabel = settings.shopName || t.appName;
+    const subject = encodeURIComponent(
+      lang === 'ar'
+        ? `طلب تفعيل التاجر الذكي PRO — ${planLabel}`
+        : `Smart Merchant PRO Request — ${planLabel}`
+    );
+    const body = encodeURIComponent(
+      lang === 'ar'
+        ? `مرحباً، أرغب في تفعيل باقة التاجر الذكي PRO.\nالباقة: ${planLabel}\nاسم المتجر: ${shopLabel}`
+        : `Hi, I would like to activate Smart Merchant PRO.\nPlan: ${planLabel}\nShop: ${shopLabel}`
+    );
+    try {
+      await Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`);
+    } catch {
+      await Clipboard.setStringAsync(SUPPORT_EMAIL);
+    }
     Alert.alert(t.paywall.badge, t.paywall.activatedMsg);
+    closePaywall();
   };
 
   const handleRestoreFree = async () => {

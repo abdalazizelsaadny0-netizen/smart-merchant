@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Alert,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,6 +16,10 @@ import { CURRENCIES } from '../i18n';
 import { exportTransactionsCsv } from '../services/storage';
 import { Colors, Radii, Shadows } from '../theme';
 
+const DEVELOPER_EMAIL = 'abdalazizelsaadny0@gmail.com';
+const PRIVACY_POLICY_URL =
+  'https://abdalazizelsaadny0-netizen.github.io/smart-merchant/privacy-policy.html';
+
 export const SettingsScreen: React.FC = () => {
   const {
     settings,
@@ -26,8 +31,6 @@ export const SettingsScreen: React.FC = () => {
     setLanguage,
     setCurrency,
     openPaywall,
-    activateProDemo,
-    deactivateProDemo,
     loadDemoData,
     clearAllData,
   } = useApp();
@@ -63,6 +66,27 @@ export const SettingsScreen: React.FC = () => {
     ]);
   };
 
+  const handleEmailSupport = async () => {
+    const subject = encodeURIComponent(
+      lang === 'ar' ? 'دعم تطبيق التاجر الذكي' : 'Smart Merchant App Support'
+    );
+    try {
+      await Linking.openURL(`mailto:${DEVELOPER_EMAIL}?subject=${subject}`);
+    } catch {
+      await Clipboard.setStringAsync(DEVELOPER_EMAIL);
+      Alert.alert(t.common.copied, DEVELOPER_EMAIL);
+    }
+  };
+
+  const handleOpenPrivacy = async () => {
+    try {
+      await Linking.openURL(PRIVACY_POLICY_URL);
+    } catch {
+      await Clipboard.setStringAsync(PRIVACY_POLICY_URL);
+      Alert.alert(t.common.copied, PRIVACY_POLICY_URL);
+    }
+  };
+
   return (
     <ScrollView
       style={styles.container}
@@ -90,16 +114,6 @@ export const SettingsScreen: React.FC = () => {
         <View style={[styles.proBtns, { flexDirection: rowDir }]}>
           <TouchableOpacity style={styles.proActionBtn} onPress={openPaywall}>
             <Text style={styles.proActionText}>{t.settings.managePro}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.proToggleBtn}
-            onPress={() =>
-              void (settings.isPro ? deactivateProDemo() : activateProDemo('annual'))
-            }
-          >
-            <Text style={styles.proToggleText}>
-              {settings.isPro ? t.common.free : t.common.pro}
-            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -213,13 +227,44 @@ export const SettingsScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      {/* Store Launch Checklist */}
-      <View style={styles.launchCard}>
-        <Text style={[styles.launchTitle, { textAlign: alignText }]}>
-          {t.settings.launchCardTitle}
+      {/* About & Support */}
+      <View style={styles.aboutCard}>
+        <Text style={[styles.aboutTitle, { textAlign: alignText }]}>
+          {t.settings.aboutTitle}
         </Text>
-        <Text style={[styles.launchBody, { textAlign: alignText }]}>
-          {t.settings.launchCardBody}
+        <TouchableOpacity
+          style={[styles.listRow, { flexDirection: rowDir, borderBottomColor: Colors.primaryLight }]}
+          onPress={() => void handleEmailSupport()}
+        >
+          <Ionicons name="mail-outline" size={20} color={Colors.primaryDark} />
+          <View style={{ flex: 1, alignItems: isRtl ? 'flex-end' : 'flex-start' }}>
+            <Text style={styles.aboutRowLabel}>{t.settings.aboutSupport}</Text>
+            <Text style={styles.aboutRowValue}>{DEVELOPER_EMAIL}</Text>
+          </View>
+          <Ionicons
+            name={isRtl ? 'chevron-back' : 'chevron-forward'}
+            size={18}
+            color={Colors.primary}
+          />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.listRow, { flexDirection: rowDir, borderBottomWidth: 0 }]}
+          onPress={() => void handleOpenPrivacy()}
+        >
+          <Ionicons name="shield-checkmark-outline" size={20} color={Colors.primaryDark} />
+          <Text style={[styles.listText, { textAlign: alignText, color: Colors.primaryDark }]}>
+            {t.settings.aboutPrivacy}
+          </Text>
+          <Ionicons
+            name={isRtl ? 'chevron-back' : 'chevron-forward'}
+            size={18}
+            color={Colors.primary}
+          />
+        </TouchableOpacity>
+
+        <Text style={styles.aboutMeta}>
+          {t.appName} • {t.settings.aboutVersion} • {t.settings.aboutDeveloper}: Zoz
         </Text>
       </View>
     </ScrollView>
@@ -249,14 +294,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   proActionText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
-  proToggleBtn: {
-    paddingHorizontal: 16,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    paddingVertical: 11,
-    borderRadius: Radii.md,
-    alignItems: 'center',
-  },
-  proToggleText: { color: '#FDE68A', fontSize: 12, fontWeight: '800' },
 
   card: {
     backgroundColor: Colors.surface,
@@ -324,7 +361,7 @@ const styles = StyleSheet.create({
   },
   listText: { flex: 1, fontSize: 14, fontWeight: '700', color: Colors.text },
 
-  launchCard: {
+  aboutCard: {
     backgroundColor: Colors.primarySoft,
     borderRadius: Radii.lg,
     borderWidth: 1,
@@ -332,6 +369,14 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 10,
   },
-  launchTitle: { fontSize: 14, fontWeight: '800', color: Colors.primaryDark, marginBottom: 6 },
-  launchBody: { fontSize: 12, color: Colors.textSecondary, lineHeight: 20 },
+  aboutTitle: { fontSize: 14, fontWeight: '800', color: Colors.primaryDark, marginBottom: 4 },
+  aboutRowLabel: { fontSize: 13, fontWeight: '700', color: Colors.primaryDark },
+  aboutRowValue: { fontSize: 11, color: Colors.textSecondary, marginTop: 1 },
+  aboutMeta: {
+    marginTop: 8,
+    fontSize: 11,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    fontWeight: '600',
+  },
 });
